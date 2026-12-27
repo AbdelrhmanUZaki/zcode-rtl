@@ -1,67 +1,66 @@
 # ZCode RTL
 
-Arabic RTL text for ZCode on Linux.
+دعم النص العربي من اليمين للشمال في ZCode على لينكس.
 
-ZCode is Electron and has no RTL support, and its plugins cannot change the UI.
-This launches ZCode with the DevTools protocol and injects CSS/JS into the
-renderer at runtime. App files are not modified, so updates keep it working.
+[English](README.en.md)
 
-## What it does
+ZCode تطبيق Electron ومفيهوش دعم RTL، والـ plugins بتاعته مش قادرة تعدّل الواجهة.
+التول ده بيشغّل ZCode بفلاج الـ DevTools protocol ويحقن CSS/JS جوه الـ renderer
+وقت التشغيل. ملفات التطبيق نفسها مش بتتعدّل، فالتحديثات مش بتلغي الحل.
 
-- Arabic message blocks, lists, tables, quotes and user bubbles get `dir="rtl"`.
-- Composer is RTL when empty and flips to LTR when you type English.
-- Code (`pre`, `code`) stays LTR. English text is untouched.
-- Arabic blocks go RTL when the first strong letter is Arabic, or when Arabic words outnumber Latin words (lines starting with an English file name).
+## بيعمل إيه
 
-## Requirements
+- البلوكات العربية في الرسايل والـ lists والجداول والاقتباسات ورسايل المستخدم تاخد `dir="rtl"`.
+- الـ composer يبقى RTL وهو فاضي ويتحوّل LTR أول ما تكتب إنجليزي.
+- الكود (`pre` و`code`) يفضل LTR. النصوص الإنجليزية مش بتتأثر.
+- البلوك العربي يبقى RTL لو أول حرف قوي فيه عربي، أو لو الكلمات العربية أكتر من اللاتينية (سطور بتبدأ باسم ملف إنجليزي مثلاً).
 
-- Linux, Node.js 22+, ZCode desktop (tested on 4.2.1)
+## المتطلبات
 
-## Install
+- لينكس، Node.js 22+، ZCode desktop (متجرب على 4.2.1)
+
+## التثبيت
 
 ```bash
 ./install.sh
 ```
 
-This installs `~/.local/share/zcode-rtl/`, a launcher at
-`~/.local/bin/zcode-rtl`, and a desktop entry override
-`~/.local/share/applications/zcode.desktop`.
+بيركّب `~/.local/share/zcode-rtl/`، و launcher في `~/.local/bin/zcode-rtl`،
+و desktop entry override في `~/.local/share/applications/zcode.desktop`.
 
-Then quit ZCode completely and start it again from the applications menu
-(or run `~/.local/bin/zcode-rtl`). The first launch must go through the
-launcher to enable `--remote-debugging-port=9223`.
+بعد كده اقفل ZCode بالكامل وافتحه تاني من قائمة التطبيقات (أو شغّل
+`~/.local/bin/zcode-rtl`). أول تشغيل لازم يكون من الـ launcher عشان
+`--remote-debugging-port=9223` يتفعّل.
 
-Options: `ZCODE_BIN=/path/to/zcode ./install.sh`, `RTL_PORT=9224 ./install.sh`.
+خيارات: `ZCODE_BIN=/path/to/zcode ./install.sh`، `RTL_PORT=9224 ./install.sh`.
 
-## Uninstall
+## الإزالة
 
 ```bash
 ./uninstall.sh
 ```
 
-Start ZCode normally afterwards.
+بعدها شغّل ZCode عادي.
 
-## Troubleshooting
+## لو مش شغال
 
-- Log: `~/.local/share/zcode-rtl/inject.log`
-- Port check: `curl -s http://127.0.0.1:9223/json/list`
-  → look for a `page` target with `renderer/index.html` in the URL.
+- اللوج: `~/.local/share/zcode-rtl/inject.log`
+- اتأكد من البورت: `curl -s http://127.0.0.1:9223/json/list`
+  → دوّر على target نوعه `page` وفي الـ URL بتاعه `renderer/index.html`.
 
-## Adapting to another Electron app
+## استخدامه مع Electron app تاني
 
-1. Start the app with `--remote-debugging-port=9223`.
-2. Find its window URL: `curl -s http://127.0.0.1:9223/json/list`.
-3. Run the daemon: `RTL_TARGET='<url-regex>' node daemon/inject.mjs`
-   Env vars in `daemon/inject.mjs`: `RTL_PORT`, `RTL_TARGET`, `RTL_EXCLUDE`,
-   `RTL_SCRIPT`.
-4. Change the selectors at the top of `daemon/rtl-inject.js`
-   (`MESSAGE_ROOTS`, `PLAIN_SELECTOR`, `EDITOR_SELECTOR`, `INPUT_SELECTOR`,
-   `CODE_ROOTS`).
-5. Wrap the app with a launcher like `~/.local/bin/zcode-rtl`.
+1. شغّل التطبيق بـ `--remote-debugging-port=9223`.
+2. هات URL النافذة: `curl -s http://127.0.0.1:9223/json/list`.
+3. شغّل الـ daemon: `RTL_TARGET='<url-regex>' node daemon/inject.mjs`
+   متغيرات البيئة في `daemon/inject.mjs`: `RTL_PORT`، `RTL_TARGET`، `RTL_EXCLUDE`، `RTL_SCRIPT`.
+4. عدّل الـ selectors في أول `daemon/rtl-inject.js` (`MESSAGE_ROOTS`،
+   `PLAIN_SELECTOR`، `EDITOR_SELECTOR`، `INPUT_SELECTOR`، `CODE_ROOTS`).
+5. اعمل launcher زي `~/.local/bin/zcode-rtl`.
 
-Only works with Electron apps; non-Electron apps are out.
+بيشتغل بس مع تطبيقات Electron؛ التطبيقات اللي مش Electron مش مدعومة.
 
-## Security
+## الأمان
 
-While running, Chromium listens on `127.0.0.1:9223`. Any local process can
-use it to control the renderer while the app is open.
+طول ما التطبيق شغال بالـ launcher، Chromium بيسمع على `127.0.0.1:9223`.
+أي برنامج على جهازك يقدر يتحكم في الـ renderer طول ما التطبيق مفتوح.
