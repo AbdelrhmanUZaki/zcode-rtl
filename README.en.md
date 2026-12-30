@@ -13,6 +13,7 @@ renderer at runtime. App files are not modified, so updates keep it working.
 - Arabic message blocks, lists, tables, quotes and user bubbles get `dir="rtl"`.
 - Composer is RTL when empty and flips to LTR when you type English.
 - Code (`pre`, `code`) stays LTR. English text is untouched.
+- Interactive AI question dialogs (AskUserQuestion) get RTL too.
 - Arabic blocks go RTL when the first strong letter is Arabic, or when Arabic words outnumber Latin words (lines starting with an English file name).
 
 ## Requirements

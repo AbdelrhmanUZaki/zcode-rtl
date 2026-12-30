@@ -7,7 +7,7 @@
 // The selectors below are for ZCode 4.2.1. To use this with another
 // Electron app, replace them with selectors for that app's UI (see README).
 (() => {
-  const VERSION = 3;
+  const VERSION = 4;
   if ((window.__electronRtlVersion || 0) >= VERSION) return;
   window.__electronRtlVersion = VERSION;
   // Distinct from the pre-versioned legacy marker (data-rtl-fix /
@@ -83,6 +83,8 @@
     '[data-v4-user-input-collapsible-content]',
     '[data-v4-user-input-epilogue-body]',
   ].join(',');
+  // Interactive question / elicitation dialog (AskUserQuestion).
+  const DIALOG_SELECTOR = '[data-elicitation-dialog-card]';
   // Composer (Lexical contenteditable).
   const EDITOR_SELECTOR = '[data-lexical-editor="true"]';
   // Regular text inputs / textareas get the browser's native dir="auto".
@@ -110,6 +112,18 @@
     }
     [${MARK}="rtl"] {
       text-align: right;
+    }
+    [data-elicitation-dialog-card][${MARK}="rtl"] button,
+    [data-elicitation-dialog-card][${MARK}="rtl"] .text-left {
+      text-align: right;
+    }
+    [data-elicitation-dialog-card][${MARK}="rtl"] .mr-2 {
+      margin-right: 0;
+      margin-left: 0.5rem;
+    }
+    [data-elicitation-dialog-card][${MARK}="rtl"] .ml-2 {
+      margin-left: 0;
+      margin-right: 0.5rem;
     }
   `;
 
@@ -142,6 +156,10 @@
     ensureStyle();
 
     for (const el of document.querySelectorAll(BLOCK_SELECTOR + ',' + PLAIN_SELECTOR)) {
+      applyDir(el, pickDir(el.textContent) === 'rtl' ? 'rtl' : 'ltr');
+    }
+
+    for (const el of document.querySelectorAll(DIALOG_SELECTOR)) {
       applyDir(el, pickDir(el.textContent) === 'rtl' ? 'rtl' : 'ltr');
     }
 
