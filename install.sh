@@ -71,9 +71,16 @@ EOF
 chmod +x "$WRAPPER"
 
 # Desktop entry: derive from the system entry when present, so name/icon match.
+# ZCode deletes ~/.local/share/applications/zcode.desktop on startup when it
+# contains the exact line "Comment=ZCode Desktop App" (it treats it as a
+# leftover it wrote itself) and a system entry exists. Keep a different
+# Comment so ZCode preserves our override.
 SYSTEM_DESKTOP="/usr/share/applications/zcode.desktop"
 if [ -f "$SYSTEM_DESKTOP" ]; then
-  sed -E "s|^Exec=.*|Exec=$WRAPPER %U|" "$SYSTEM_DESKTOP" > "$DESKTOP"
+  sed -E \
+    -e "s|^Exec=.*|Exec=$WRAPPER %U|" \
+    -e "s|^Comment=.*|Comment=ZCode Desktop App (RTL text)|" \
+    "$SYSTEM_DESKTOP" > "$DESKTOP"
 else
   cat > "$DESKTOP" <<EOF
 [Desktop Entry]
@@ -83,7 +90,7 @@ Terminal=false
 Type=Application
 Icon=zcode
 StartupWMClass=ZCode
-Comment=ZCode Desktop App
+Comment=ZCode Desktop App (RTL text)
 MimeType=x-scheme-handler/zcode;
 Categories=Development;
 EOF
