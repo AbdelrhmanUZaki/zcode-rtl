@@ -7,7 +7,7 @@
 // The selectors below are for ZCode 4.2.1. To use this with another
 // Electron app, replace them with selectors for that app's UI (see README).
 (() => {
-  const VERSION = 4;
+  const VERSION = 5;
   if ((window.__electronRtlVersion || 0) >= VERSION) return;
   window.__electronRtlVersion = VERSION;
   // Distinct from the pre-versioned legacy marker (data-rtl-fix /
@@ -142,13 +142,17 @@
   }
 
   function ensureStyle() {
-    if (document.getElementById('electron-rtl-style')) return;
-    const root = document.head || document.documentElement;
-    if (!root) return;
-    const style = document.createElement('style');
-    style.id = 'electron-rtl-style';
-    style.textContent = CSS;
-    root.appendChild(style);
+    let style = document.getElementById('electron-rtl-style');
+    if (!style) {
+      const root = document.head || document.documentElement;
+      if (!root) return;
+      style = document.createElement('style');
+      style.id = 'electron-rtl-style';
+      root.appendChild(style);
+    }
+    // Replacing the content is required for live updates: an open window
+    // already has the previous version's style tag with the same id.
+    if (style.textContent !== CSS) style.textContent = CSS;
   }
 
   function sweep() {
